@@ -421,7 +421,7 @@
 
     private async Task ShowSuccessMessage(string message)
     {
-        await DialogService.ShowMessageBox("SUCCESS",
+        await DialogService.ShowMessageBoxAsync("SUCCESS",
             markupMessage: new MarkupString($"<p style=\"color: blue;\">{message}</p>"), yesText: "OK");
     }
 
