@@ -407,7 +407,7 @@
 
 		if (httpResponse == null) // Orphand Itemz does not have Hierarchy Record
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 								MarkupString($"<p style=\"color: red; \">Looks like current Itemz is an Orphand Itemz and it can not contain Child Itemz.</p>"), yesText: "OK");
 		}
 		else
@@ -507,7 +507,7 @@
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			return;
 		}
@@ -566,7 +566,7 @@
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			return;
 		}
