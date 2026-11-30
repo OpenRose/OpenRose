@@ -490,7 +490,7 @@
 
     private async Task ShowSuccessMessage(string message)
     {
-        await DialogService.ShowMessageBox("SUCCESS", markupMessage: new MarkupString($"<p style=\"color: blue;\">{message}</p>"), yesText: "OK");
+        await DialogService.ShowMessageBoxAsync("SUCCESS", markupMessage: new MarkupString($"<p style=\"color: blue;\">{message}</p>"), yesText: "OK");
     }
 
     private void ShowSnackbarAtBottomLeft(string message, string position)
