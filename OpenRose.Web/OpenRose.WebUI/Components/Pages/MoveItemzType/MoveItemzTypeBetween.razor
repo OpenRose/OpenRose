@@ -182,14 +182,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new 
 						MarkupString($"<p style=\"color: red; \">Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 					sourceItemzType = new();
 				}
 			}
 			catch
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 				sourceItemzType = new(); // CLEAR OUT SELF.
 			}
@@ -212,7 +212,7 @@
 
 			if (sourceItemzType.Id == inputTargetItemzTypeId)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target ItemzType Id can not be same.</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target ItemzType Id can not be same.</p>"), yesText: "OK");
 				targetFirstItemzType = new();
 				return;
 			}
@@ -237,7 +237,7 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 							MarkupString($"<p style=\"color: red; \">Could not find Target First OR Second Sibling ItemzType with ID {inputTargetItemzTypeId} in repository.</p>"), yesText: "OK");
 					targetFirstItemzType = new(); // CLEAR OUT SELF.
 					targetSecondItemzType = new(); // CLEAR OUT SELF.
@@ -245,7 +245,7 @@
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Target First OR Second Sibling ItemzType with ID {inputTargetItemzTypeId} in repository.</p>"), yesText: "OK");
 				targetFirstItemzType = new(); // CLEAR OUT SELF.
 				targetSecondItemzType = new(); // CLEAR OUT SELF.
@@ -257,21 +257,21 @@
 	{
 		if (sourceItemzType == null || sourceItemzType.Id == Guid.Empty)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Source ItemzType should be selected first!</p>"), yesText: "OK");
 			return;
 		}
 
 		if ( targetFirstItemzType == null || targetFirstItemzType.Id == Guid.Empty || targetSecondItemzType == null || targetSecondItemzType.Id == Guid.Empty) 
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Please select Target Sibling First and Second ItemzType.</p>"), yesText: "OK");
 			return;
 		}
 
 		if (sourceItemzType.Id == targetFirstItemzType.Id || sourceItemzType.Id == targetSecondItemzType.Id)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target ItemzType Id can not be same.</p>"), yesText: "OK");
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target ItemzType Id can not be same.</p>"), yesText: "OK");
 			return;
 		}
 
@@ -285,7 +285,7 @@
 				await Task.Delay(300);
 				await ItemzTypeService.__POST_Move_ItemzType_Between_ItemzTypes__Async(sourceItemzType.Id, targetFirstItemzType.Id, targetSecondItemzType.Id);
 				movingItemzTypeOverlay = false;
-				await DialogService.ShowMessageBox("SUCCESS", markupMessage: new
+				await DialogService.ShowMessageBoxAsync("SUCCESS", markupMessage: new
 					MarkupString($"<p style=\"color: blue; \">Move Source ItemzType between Target Sibling First and Second ItemzType Completed Successfully!</p>"), yesText: "OK");
 				await performCleanUpActivity();
 				return;
@@ -294,7 +294,7 @@
 		catch (Exception ex)
 		{
 			movingItemzTypeOverlay = false;
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">Could not move ItemzType Between selected Sibling First and Second ItemzType : {ex.Message}</p>"), yesText: "OK");
 		}
 	}
@@ -325,7 +325,7 @@
 			}
 			else
 			{
-				await DialogService.ShowMessageBox("ERROR",
+				await DialogService.ShowMessageBoxAsync("ERROR",
 					markupMessage: new MarkupString($"<p style='color:red;'>Could not find ItemzType with ID {id}.</p>"),
 					yesText: "OK");
 
@@ -334,7 +334,7 @@
 		}
 		catch
 		{
-			await DialogService.ShowMessageBox("ERROR",
+			await DialogService.ShowMessageBoxAsync("ERROR",
 				markupMessage: new MarkupString($"<p style='color:red;'>EXCEPTION: Could not load ItemzType with ID {id}.</p>"),
 				yesText: "OK");
 
