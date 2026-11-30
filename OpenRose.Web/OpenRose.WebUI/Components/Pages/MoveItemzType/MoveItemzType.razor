@@ -203,7 +203,7 @@
 								}
 								else
 								{
-									await DialogService.ShowMessageBox("ERROR", markupMessage: new
+									await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 											MarkupString($"<p style=\"color: red; \">Could not find project details for selected Parking Lot ItemzType with ID {foundParkingLotHierarchyDetails.ParentRecordId} in repository.</p>"), yesText: "OK");
 									targetProject = new(); // CLEAR OUT SELF.
 								}
@@ -211,14 +211,14 @@
 							}
 							else
 							{
-								await DialogService.ShowMessageBox("ERROR", markupMessage: new
+								await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 									MarkupString($"<p style=\"color: red; \">Could not find hierarchy record details for selected Parking Lot ItemzType with ID {sourceItemzType.Id} in repository.</p>"), yesText: "OK");
 								sourceItemzType = new(); // CLEAR OUT SELF.
 							}
 						}
 						catch
 						{
-							await DialogService.ShowMessageBox("ERROR", markupMessage: new
+							await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 								MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not automatically populate Target Project Details for selected Parking Lot Itemz Type.</p>"), yesText: "OK");
 							sourceItemzType = new(); // CLEAR OUT SELF.
 						}
@@ -230,14 +230,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 					sourceItemzType = new(); // CLEAR OUT SELF.
 				}
 			}
 			catch
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 				sourceItemzType = new(); // CLEAR OUT SELF.
 			}
@@ -258,7 +258,7 @@
 
 			if (sourceItemzType.Id == inputTargetProjectId)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Id can not be same.</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Id can not be same.</p>"), yesText: "OK");
 				targetProject = new();
 				return;
 			}
@@ -273,14 +273,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 							MarkupString($"<p style=\"color: red; \">Could not find Target Project with ID {inputTargetProjectId} in repository.</p>"), yesText: "OK");
 					targetProject = new(); // CLEAR OUT SELF.
 				}
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Target Project with ID {inputTargetProjectId} in repository.</p>"), yesText: "OK");
 				targetProject = new(); // CLEAR OUT SELF.
 			}
@@ -291,14 +291,14 @@
 	{
 		if (sourceItemzType == null || sourceItemzType.Id == Guid.Empty)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Source ItemzType should be selected first!</p>"), yesText: "OK");
 			return;
 		}
 
 		if (targetProject == null || targetProject.Id == Guid.Empty)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Please select Target Project to move ItemzType under!</p>"), yesText: "OK");
 			return;
 		}
@@ -309,7 +309,7 @@
 			await Task.Delay(300);
 			await ItemzTypeService.__POST_Move_ItemzType__Async(sourceItemzType.Id, targetProject.Id, radioAtBottomOfChildList);
 			movingItemzTypeOverlay = false;
-			await DialogService.ShowMessageBox("SUCCESS", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("SUCCESS", markupMessage: new
 				MarkupString($"<p style=\"color: blue; \">Move Source ItemzType to Target Project Completed Successfully!</p>"), yesText: "OK");
 			await performCleanUpActivity();
 			return;
@@ -317,7 +317,7 @@
 		catch (Exception ex)
 		{
 			movingItemzTypeOverlay = false;
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 		}
 	}
@@ -345,7 +345,7 @@
 			}
 			else
 			{
-				await DialogService.ShowMessageBox("ERROR",
+				await DialogService.ShowMessageBoxAsync("ERROR",
 					markupMessage: new MarkupString($"<p style='color:red;'>Could not find ItemzType with ID {id}.</p>"),
 					yesText: "OK");
 
@@ -354,7 +354,7 @@
 		}
 		catch
 		{
-			await DialogService.ShowMessageBox("ERROR",
+			await DialogService.ShowMessageBoxAsync("ERROR",
 				markupMessage: new MarkupString($"<p style='color:red;'>EXCEPTION: Could not load ItemzType with ID {id}.</p>"),
 				yesText: "OK");
 
