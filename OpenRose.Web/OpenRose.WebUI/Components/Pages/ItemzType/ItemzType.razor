@@ -422,7 +422,7 @@
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			return;
 		}
@@ -481,7 +481,7 @@
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			return;
 		}
