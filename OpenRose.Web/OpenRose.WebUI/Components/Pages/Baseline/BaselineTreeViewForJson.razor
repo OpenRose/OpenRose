@@ -185,7 +185,7 @@
     private bool _loading = true;
     private string? _loadError;
 
-    private List<TreeItemData<Guid>> InitialTreeItems { get; set; } = new();
+    private List<ITreeItemData<Guid>> InitialTreeItems { get; set; } = new();
 
     private Guid _selectedValue;
     private TreeItemPresenter? selectedItem;
@@ -228,6 +228,8 @@
 
     public class TreeItemPresenter : MudBlazor.TreeItemData<Guid>
     {
+        private readonly List<ITreeItemData<Guid>> _children = new();
+
         public string RecordType { get; set; } = string.Empty;
         public int Level { get; set; }
         public bool IsSelected { get; set; }
@@ -238,19 +240,17 @@
         public string? EstimationUnit { get; set; }
         public decimal RolledUpEstimation { get; set; }
 
-
-
-
-        public TreeItemPresenter(Guid value,
-                                 string text,
-                                 string icon,
-                                 string recordType,
-                                 int level,
-                                 bool expandable,
-                                 string? hierarchyId,
-                                string? estimationUnit = null,
-                                decimal rolledUpEstimation = 0) 
-                                : base(value)
+        public TreeItemPresenter(
+            Guid value,
+            string text,
+            string icon,
+            string recordType,
+            int level,
+            bool expandable,
+            string? hierarchyId,
+            string? estimationUnit = null,
+            decimal rolledUpEstimation = 0)
+            : base(value)
         {
             Value = value;
             Text = text;
@@ -261,7 +261,20 @@
             HierarchyId = hierarchyId;
             EstimationUnit = estimationUnit;
             RolledUpEstimation = rolledUpEstimation;
-            Children = new List<TreeItemData<Guid>>();
+
+            // Expose the collection through MudBlazor's v9 interface.
+            // Keep the backing list mutable for tree-building operations.
+            Children = _children;
+        }
+
+        public void AddChild(ITreeItemData<Guid> child)
+        {
+            _children.Add(child);
+        }
+
+        public bool RemoveChild(ITreeItemData<Guid> child)
+        {
+            return _children.Remove(child);
         }
     }
 
@@ -559,17 +572,18 @@
     }
 
 
-    private async Task<List<TreeItemData<Guid>>> BuildTreeAsync(ICollection<NestedHierarchyIdRecordDetailsDTO> roots)
+    private async Task<List<ITreeItemData<Guid>>> BuildTreeAsync(
+        ICollection<NestedHierarchyIdRecordDetailsDTO> roots)
     {
-        var list = new List<TreeItemData<Guid>>();
+        var list = new List<ITreeItemData<Guid>>();
 
         foreach (var root in roots)
         {
             var node = await CreatePresenterFromDtoAsync(root);
-            if (root.Children != null && root.Children.Count > 0)
-            {
+
+            if (root.Children != null && root.Children is { Count: > 0 })
                 await AddChildrenAsync(node, root.Children);
-            }
+
             list.Add(node);
         }
 
@@ -585,16 +599,18 @@
     }
 
 
-    private async Task AddChildrenAsync(TreeItemData<Guid> parent, ICollection<NestedHierarchyIdRecordDetailsDTO> children)
+    private async Task AddChildrenAsync(
+        TreeItemPresenter parent,
+        ICollection<NestedHierarchyIdRecordDetailsDTO> children)
     {
         foreach (var child in children)
         {
             var childNode = await CreatePresenterFromDtoAsync(child);
-            if (child.Children != null && child.Children.Count > 0)
-            {
+
+            if (child.Children != null && child.Children is { Count: > 0 })
                 await AddChildrenAsync(childNode, child.Children);
-            }
-            parent.Children.Add(childNode);
+
+            parent.AddChild(childNode);
         }
     }
 
@@ -798,10 +814,10 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private void RemoveParkingLotIfEmpty(List<TreeItemData<Guid>> tree)
+    private void RemoveParkingLotIfEmpty(List<ITreeItemData<Guid>> tree)
     {
-        var baselineNode = tree.FirstOrDefault();
-        if (baselineNode == null)
+        var baselineNode = tree.FirstOrDefault() as TreeItemPresenter;
+        if (baselineNode is null)
             return;
 
         var parkingLotNode = baselineNode.Children
@@ -810,12 +826,9 @@
                 n.RecordType.Equals("baselineitemztype", StringComparison.OrdinalIgnoreCase) &&
                 n.Text.Equals("Parking Lot", StringComparison.OrdinalIgnoreCase));
 
-        if (parkingLotNode == null)
-            return;
-
-        if (parkingLotNode.Children.Count == 0)
+        if (parkingLotNode is not null && parkingLotNode.Children.Count == 0)
         {
-            baselineNode.Children.Remove(parkingLotNode);
+            baselineNode.RemoveChild(parkingLotNode);
         }
     }
 
