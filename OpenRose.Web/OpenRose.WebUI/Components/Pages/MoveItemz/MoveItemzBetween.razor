@@ -204,14 +204,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new 
 						MarkupString($"<p style=\"color: red; \">Could not find Source Itemz with ID {inputSourceItemzId} in repository.</p>"), yesText: "OK");
 					sourceItemz = new();
 				}
 			}
 			catch
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Source Itemz with ID {inputSourceItemzId} in repository.</p>"), yesText: "OK");
 				sourceItemz = new(); // CLEAR OUT SELF.
 			}
@@ -234,7 +234,7 @@
 
 			if (sourceItemz.Id == inputTargetItemzId)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Itemz Id can not be same.</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Itemz Id can not be same.</p>"), yesText: "OK");
 				targetFirstItemz = new();
 				return;
 			}
@@ -259,7 +259,7 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 							MarkupString($"<p style=\"color: red; \">Could not find Target First OR Second Itemz with ID {inputTargetItemzId} in repository.</p>"), yesText: "OK");
 					targetFirstItemz = new(); // CLEAR OUT SELF.
 					targetSecondItemz = new(); // CLEAR OUT SELF.
@@ -269,7 +269,7 @@
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Target First OR Second Itemz with ID {inputTargetItemzId} in repository.</p>"), yesText: "OK");
 				targetFirstItemz = new(); // CLEAR OUT SELF.
 				targetSecondItemz = new(); // CLEAR OUT SELF.
@@ -281,21 +281,21 @@
 	{
 		if (sourceItemz == null || sourceItemz.Id == Guid.Empty)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Source Itemz should be selected first!</p>"), yesText: "OK");
 			return;
 		}
 
 		if ( targetFirstItemz == null || targetFirstItemz.Id == Guid.Empty || targetSecondItemz == null || targetSecondItemz.Id == Guid.Empty) 
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Both, Target Between First OR Second Itemz is empty! Please select it.</p>"), yesText: "OK");
 			return;
 		}
 
 		if (sourceItemz.Id == targetFirstItemz.Id || sourceItemz.Id == targetSecondItemz.Id)
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Itemz Id can not be same.</p>"), yesText: "OK");
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red; \">Source and Target Itemz Id can not be same.</p>"), yesText: "OK");
 			return;
 		}
 
@@ -309,7 +309,7 @@
 				await Task.Delay(300);
 				await ItemzService.__POST_Move_Itemz_Between_Existing_Itemz__Async(sourceItemz.Id, targetFirstItemz.Id, targetSecondItemz.Id);
 				movingItemzOverlay = false;
-				await DialogService.ShowMessageBox("SUCCESS", markupMessage: new
+				await DialogService.ShowMessageBoxAsync("SUCCESS", markupMessage: new
 					MarkupString($"<p style=\"color: blue; \">Move Source Itemz between Target First and Second Itemz Completed Successfully!</p>"), yesText: "OK");
 				await performCleanUpActivity();
 				return;
@@ -318,7 +318,7 @@
 		catch (Exception ex)
 		{
 			movingItemzOverlay = false;
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">Could not move Itemz Between selected First and Second Itemz : {ex.Message}</p>"), yesText: "OK");
 		}
 	}
@@ -356,14 +356,14 @@
 			}
 			else
 			{
-				await DialogService.ShowMessageBox("ERROR",
+				await DialogService.ShowMessageBoxAsync("ERROR",
 					new MarkupString($"<p style='color:red;'>Could not find Source Itemz with ID {id}.</p>"),
 					yesText: "OK");
 			}
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR",
+			await DialogService.ShowMessageBoxAsync("ERROR",
 				new MarkupString($"<p style='color:red;'>EXCEPTION :: {ex.Message}</p>"),
 				yesText: "OK");
 		}

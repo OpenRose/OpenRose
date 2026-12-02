@@ -189,7 +189,7 @@
 				}
 				catch (Exception ex)
 				{
-					await DialogService.ShowMessageBox("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
+					await DialogService.ShowMessageBoxAsync("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 				}
 				finally
 				{

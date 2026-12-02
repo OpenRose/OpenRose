@@ -50,7 +50,7 @@
 
     private bool loading = true;
     private MudTreeView<Guid> tree;
-    private List<TreeItemData<Guid>> TreeItems = new();
+    private List<ITreeItemData<Guid>> TreeItems = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -76,7 +76,7 @@
         loading = false;
     }
 
-    private async Task<List<TreeItemData<Guid>>> LoadHierarchy(string recordType, Guid recordId)
+    private async Task<List<ITreeItemData<Guid>>> LoadHierarchy(string recordType, Guid recordId)
     {
         TreeItemPresenter root = null;
         TreeItemPresenter current = null;
@@ -107,7 +107,7 @@
                 }
                 else
                 {
-                    current.Children.Add(newNode);
+                    current.AddChild(newNode);
                     current = newNode;
                 }
             }
@@ -133,7 +133,7 @@
                 }
                 else
                 {
-                    current.Children.Add(newNode);
+                    current.AddChild(newNode);
                     current = newNode;
                 }
             }
@@ -146,20 +146,22 @@
         {
             Console.WriteLine($"[WARN] Leaf node could not be built for {recordType} | {recordId}");
             return root == null
-                ? new List<TreeItemData<Guid>>()   // nothing to show
-                : new List<TreeItemData<Guid>> { root }; // show parents only
+                ? new List<ITreeItemData<Guid>>()   // nothing to show
+                : new List<ITreeItemData<Guid>> { root }; // show parents only
         }
 
         if (root == null)
             root = leaf;
         else
-            current?.Children.Add(leaf);
+            current?.AddChild(leaf);
 
-        return new List<TreeItemData<Guid>> { root };
+        return new List<ITreeItemData<Guid>> { root };
     }
 
 
-    private void ExpandPathToRecord(List<TreeItemData<Guid>> nodes, Guid target)
+    private void ExpandPathToRecord(
+        IEnumerable<ITreeItemData<Guid>> nodes,
+        Guid target)
     {
         foreach (var node in nodes)
         {
@@ -169,11 +171,11 @@
                 return;
             }
 
-            if (node.Children.Any())
+            if (node.Children is { Count: > 0 })
             {
                 ExpandPathToRecord(node.Children, target);
 
-                if (node.Children.Any(c => c.Expanded))
+                if (node.Children.Any(child => child.Expanded))
                     node.Expanded = true;
             }
         }
@@ -298,12 +300,19 @@
 
     public class TreeItemPresenter : MudBlazor.TreeItemData<Guid>
     {
+        private readonly List<ITreeItemData<Guid>> _children = new();
+
         public string RecordType { get; set; }
         public int? Level { get; set; }
         public bool IsSelected { get; set; }
 
-        public TreeItemPresenter(Guid value, string text, string icon,
-                                 string recordType, int? level, bool expandable)
+        public TreeItemPresenter(
+            Guid value,
+            string text,
+            string icon,
+            string recordType,
+            int? level,
+            bool expandable)
             : base(value)
         {
             Value = value;
@@ -312,7 +321,15 @@
             RecordType = recordType;
             Level = level ?? 0;
             Expandable = expandable;
-            Children = new List<TreeItemData<Guid>>();
+
+            // The component sees the MudBlazor v9 interface collection.
+            // This presenter retains the mutable list for building the tree.
+            Children = _children;
+        }
+
+        public void AddChild(ITreeItemData<Guid> child)
+        {
+            _children.Add(child);
         }
     }
 }

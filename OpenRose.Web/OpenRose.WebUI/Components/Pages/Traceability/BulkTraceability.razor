@@ -179,7 +179,7 @@
 
         if (parsed == null)
         {
-            await DialogService.ShowMessageBox("Invalid JSON", parseError);
+            await DialogService.ShowMessageBoxAsync("Invalid JSON", parseError);
             return;
         }
 
@@ -188,18 +188,18 @@
         if (validationErrors.Any())
         {
             var errorMessage = string.Join("\n", validationErrors);
-            await DialogService.ShowMessageBox("Validation Errors", errorMessage);
+            await DialogService.ShowMessageBoxAsync("Validation Errors", errorMessage);
             return;
         }
 
         try
         {
             var response = await ItemzTraceService.__POST_Create_Or_Verify_Itemz_Trace_Collection__Async(parsed);
-            await DialogService.ShowMessageBox("Success", $"Processed {response.Count} trace links successfully!");
+            await DialogService.ShowMessageBoxAsync("Success", $"Processed {response.Count} trace links successfully!");
         }
         catch (Exception ex)
         {
-            await DialogService.ShowMessageBox("API Error", ex.Message);
+            await DialogService.ShowMessageBoxAsync("API Error", ex.Message);
         }
     }
    
@@ -275,7 +275,7 @@
 
         if (parsed == null)
         {
-            await DialogService.ShowMessageBox("Invalid JSON", parseError);
+            await DialogService.ShowMessageBoxAsync("Invalid JSON", parseError);
             return;
         }
 
@@ -284,18 +284,18 @@
         if (validationErrors.Any())
         {
             var errorMessage = string.Join("\n", validationErrors);
-            await DialogService.ShowMessageBox("Validation Errors", errorMessage);
+            await DialogService.ShowMessageBoxAsync("Validation Errors", errorMessage);
             return;
         }
 
         try
         {
             await ItemzTraceService.__DELETE_Itemz_Trace_Collection__Async(parsed);
-            await DialogService.ShowMessageBox("Success", $"Deleted {parsed.Count()} trace links successfully!");
+            await DialogService.ShowMessageBoxAsync("Success", $"Deleted {parsed.Count()} trace links successfully!");
         }
         catch (Exception ex)
         {
-            await DialogService.ShowMessageBox("API Error", ex.Message);
+            await DialogService.ShowMessageBoxAsync("API Error", ex.Message);
         }
     }
 }

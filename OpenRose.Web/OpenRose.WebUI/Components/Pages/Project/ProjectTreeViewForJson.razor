@@ -146,7 +146,7 @@
     private bool _loading = true;
     private string? _loadError;
 
-    private List<TreeItemData<Guid>> InitialTreeItems { get; set; } = new();
+    private List<ITreeItemData<Guid>> InitialTreeItems { get; set; } = new();
 
     private Guid _selectedValue;
     private TreeItemPresenter? selectedItem;
@@ -188,20 +188,27 @@
 
     public class TreeItemPresenter : MudBlazor.TreeItemData<Guid>
     {
+        private readonly List<ITreeItemData<Guid>> _children = new();
+
         public string RecordType { get; set; } = "";
         public int Level { get; set; }
         public bool IsSelected { get; set; }
         public string? HierarchyId { get; set; }
         public string Icon { get; set; } = Icons.Material.Filled.Help;
         public TreeItemPresenter? Parent { get; set; }
-
         public string? EstimationUnit { get; set; }
         public decimal RolledUpEstimation { get; set; }
 
-        public TreeItemPresenter(Guid value, string text, string icon, string recordType,
-            int level, bool expandable, string? hierarchyId,
-            string? estimationUnit = null,              
-            decimal rolledUpEstimation = 0)             
+        public TreeItemPresenter(
+            Guid value,
+            string text,
+            string icon,
+            string recordType,
+            int level,
+            bool expandable,
+            string? hierarchyId,
+            string? estimationUnit = null,
+            decimal rolledUpEstimation = 0)
             : base(value)
         {
             Value = value;
@@ -211,10 +218,15 @@
             Level = level;
             Expandable = expandable;
             HierarchyId = hierarchyId;
-            EstimationUnit = estimationUnit;           
-            RolledUpEstimation = rolledUpEstimation;   
-            Children = new List<TreeItemData<Guid>>();
+            EstimationUnit = estimationUnit;
+            RolledUpEstimation = rolledUpEstimation;
+
+            Children = _children;
         }
+
+        public void AddChild(ITreeItemData<Guid> child) => _children.Add(child);
+
+        public bool RemoveChild(ITreeItemData<Guid> child) => _children.Remove(child);
     }
 
     private Guid SelectedValue
@@ -449,13 +461,15 @@
 
 
 
-    private async Task<List<TreeItemData<Guid>>> BuildTreeAsync(ICollection<NestedHierarchyIdRecordDetailsDTO> roots)
+    private async Task<List<ITreeItemData<Guid>>> BuildTreeAsync(
+        ICollection<NestedHierarchyIdRecordDetailsDTO> roots)
     {
-        var list = new List<TreeItemData<Guid>>();
+        var list = new List<ITreeItemData<Guid>>();
 
         foreach (var root in roots)
         {
             var node = await CreatePresenterAsync(root);
+
             if (root.Children?.Count > 0)
                 await AddChildrenAsync(node, root.Children);
 
@@ -464,6 +478,8 @@
 
         return list;
     }
+
+
     private void BuildNodeLookup()
     {
         _nodeLookup = InitialTreeItems
@@ -472,15 +488,18 @@
             .ToDictionary(x => x.Value, x => x);
     }
 
-    private async Task AddChildrenAsync(TreeItemData<Guid> parent, ICollection<NestedHierarchyIdRecordDetailsDTO> children)
+    private async Task AddChildrenAsync(
+        TreeItemPresenter parent,
+        ICollection<NestedHierarchyIdRecordDetailsDTO> children)
     {
         foreach (var child in children)
         {
             var node = await CreatePresenterAsync(child);
+
             if (child.Children?.Count > 0)
                 await AddChildrenAsync(node, child.Children);
 
-            parent.Children.Add(node);
+            parent.AddChild(node);
         }
     }
 
@@ -681,10 +700,10 @@
             await InvokeAsync(StateHasChanged);
     }
 
-    private void RemoveParkingLotIfEmpty(List<TreeItemData<Guid>> tree)
+    private void RemoveParkingLotIfEmpty(List<ITreeItemData<Guid>> tree)
     {
-        var projectNode = tree.FirstOrDefault();
-        if (projectNode == null)
+        var projectNode = tree.FirstOrDefault() as TreeItemPresenter;
+        if (projectNode is null)
             return;
 
         var parkingLotNode = projectNode.Children
@@ -693,12 +712,9 @@
                 n.RecordType.Equals("itemztype", StringComparison.OrdinalIgnoreCase) &&
                 n.Text.Equals("Parking Lot", StringComparison.OrdinalIgnoreCase));
 
-        if (parkingLotNode == null)
-            return;
-
-        if (parkingLotNode.Children.Count == 0)
+        if (parkingLotNode is not null && parkingLotNode.Children.Count == 0)
         {
-            projectNode.Children.Remove(parkingLotNode);
+            projectNode.RemoveChild(parkingLotNode);
         }
     }
 

@@ -614,7 +614,7 @@ else
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			}
 			finally
 			{
@@ -645,12 +645,12 @@ else
 				}
 				catch (Exception ex)
 				{
-					DialogService.ShowMessageBox("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
+					DialogService.ShowMessageBoxAsync("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 				}
 			}
 			else
 			{
-				DialogService.ShowMessageBox("INFORMATION", markupMessage: new MarkupString($"<p style=\"color: blue; \"> Please select existing ItemzType from the selection list! </p>"), yesText: "OK");
+				DialogService.ShowMessageBoxAsync("INFORMATION", markupMessage: new MarkupString($"<p style=\"color: blue; \"> Please select existing ItemzType from the selection list! </p>"), yesText: "OK");
 			}
 
 			processingBaseline = false;
@@ -676,7 +676,7 @@ else
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 			}
 			finally
 			{
@@ -685,7 +685,7 @@ else
 		}
 		else
 		{
-			await DialogService.ShowMessageBox("INFORMATION", markupMessage: new MarkupString($"<p style=\"color: blue; \"> Please select existing Baseline from the selection list! </p>"), yesText: "OK");
+			await DialogService.ShowMessageBoxAsync("INFORMATION", markupMessage: new MarkupString($"<p style=\"color: blue; \"> Please select existing Baseline from the selection list! </p>"), yesText: "OK");
 		}
 	}
 
@@ -717,7 +717,7 @@ else
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("WARNING", markupMessage: new MarkupString($"<p style=\"color: red; \">{ex.Message}</p>"), yesText: "OK");
 				return;
 			}
 

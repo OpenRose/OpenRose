@@ -239,7 +239,7 @@
 		}
 		else
 		{
-			await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString("<p style=\"color: red;\">Please select a valid Record Type before proceeding!</p>"), yesText: "OK");
+			await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString("<p style=\"color: red;\">Please select a valid Record Type before proceeding!</p>"), yesText: "OK");
 		}
 	}
 
@@ -261,14 +261,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">Could not find Source Itemz with ID {inputSourceItemzId} in repository.</p>"), yesText: "OK");
 					copyItemz = new();
 				}
 			}
 			catch
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new 
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 					MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Source Itemz with ID {inputSourceItemzId} in repository.</p>"), yesText: "OK");
 				copyItemz = new(); // CLEAR OUT SELF.
 			}
@@ -292,13 +292,13 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 					copyItemzType = new();
 				}
 			}
 			catch
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">EXCEPTION: Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">EXCEPTION: Could not find Source ItemzType with ID {inputSourceItemzTypeId} in repository.</p>"), yesText: "OK");
 				copyItemzType = new();
 			}
 		}
@@ -324,14 +324,14 @@
 				}
 				else
 				{
-					await DialogService.ShowMessageBox("ERROR", markupMessage: new
+					await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 							MarkupString($"<p style=\"color: red; \">Could not find Source Project with ID {inputSourceProjectId} in repository.</p>"), yesText: "OK");
 					copyProject = new();
 				}
 			}
 			catch (Exception ex)
 			{
-				await DialogService.ShowMessageBox("ERROR", markupMessage: new
+				await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new
 						MarkupString($"<p style=\"color: red; \">EXCEPTION :: Could not find Source Project with ID {inputSourceProjectId} in repository.</p>"), yesText: "OK");
 				copyProject = new();
 			}
@@ -429,12 +429,12 @@
 
 	private async Task ShowErrorMessage(string message)
 	{
-		await DialogService.ShowMessageBox("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">{message}</p>"), yesText: "OK");
+		await DialogService.ShowMessageBoxAsync("ERROR", markupMessage: new MarkupString($"<p style=\"color: red;\">{message}</p>"), yesText: "OK");
 	}
 
 	private async Task ShowSuccessMessage(string message)
 	{
-		await DialogService.ShowMessageBox("SUCCESS", markupMessage: new MarkupString($"<p style=\"color: blue;\">{message}</p>"), yesText: "OK");
+		await DialogService.ShowMessageBoxAsync("SUCCESS", markupMessage: new MarkupString($"<p style=\"color: blue;\">{message}</p>"), yesText: "OK");
 	}
 
 	private async Task AutoLoadSourceRecordAsync(string recordType, Guid id)
@@ -473,14 +473,14 @@
 					break;
 			}
 
-			await DialogService.ShowMessageBox("ERROR",
+			await DialogService.ShowMessageBoxAsync("ERROR",
 				new MarkupString($"<p style='color:red;'>Could not find {recordType} with ID {id}.</p>"),
 				yesText: "OK");
             await performCleanUpActivity(); // Clear out any partially loaded data
 		}
 		catch (Exception ex)
 		{
-			await DialogService.ShowMessageBox("ERROR",
+			await DialogService.ShowMessageBoxAsync("ERROR",
 				new MarkupString($"<p style='color:red;'>EXCEPTION :: {ex.Message}</p>"),
 				yesText: "OK");
 			await performCleanUpActivity(); // Clear out any partially loaded data

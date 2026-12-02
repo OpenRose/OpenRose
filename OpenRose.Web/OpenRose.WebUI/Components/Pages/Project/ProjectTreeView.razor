@@ -192,7 +192,7 @@
 
     private bool showLoadingMessage = true;
 
-    private List<TreeItemData<Guid>> InitialTreeItems { get; set; } = new();
+    private List<ITreeItemData<Guid>> InitialTreeItems { get; set; } = new();
 
 
     public HierarchyIdRecordDetailsDTO singleProject { get; set; } = new();
@@ -279,26 +279,25 @@
 
     public class TreeItemPresenter : MudBlazor.TreeItemData<Guid>
     {
+        private readonly List<ITreeItemData<Guid>> _children = new();
+
         public string RecordType { get; set; }
         public int? Level { get; set; }
         public bool IsSelected { get; set; }
         public string? EstimationUnit { get; set; }
         public decimal RolledUpEstimation { get; set; } = 0;
 
-        // public TreeItemPresenter(Guid value, string text, string icon, string recordType, int? level, bool expandable) : base(value)
-        // {
-        //     Value = value;
-        //     Text = text;
-        //     Icon = icon;
-        //     RecordType = recordType;
-        //     Level = level ?? 0;
-        //     Expandable = expandable;
-        //     Children = new List<TreeItemData<Guid>>();
-        // }
-
         // PHASE 5: Constructor overload to include estimation fields
-        public TreeItemPresenter(Guid value, string text, string icon, string recordType, int? level, bool expandable,
-            string? estimationUnit, decimal rolledUpEstimation) : base(value)
+        public TreeItemPresenter(
+            Guid value,
+            string text,
+            string icon,
+            string recordType,
+            int? level,
+            bool expandable,
+            string? estimationUnit,
+            decimal rolledUpEstimation)
+            : base(value)
         {
             Value = value;
             Text = text;
@@ -308,14 +307,45 @@
             Expandable = expandable;
             EstimationUnit = estimationUnit;
             RolledUpEstimation = rolledUpEstimation;
-            Children = new List<TreeItemData<Guid>>();
+
+            // MudBlazor 9 exposes Children through ITreeItemData and it is read-only.
+            // Retain a mutable backing list for existing add/remove operations.
+            Children = _children;
+        }
+
+        public void AddChild(ITreeItemData<Guid> child)
+        {
+            _children.Add(child);
+        }
+
+        public bool RemoveChild(ITreeItemData<Guid> child)
+        {
+            return _children.Remove(child);
+        }
+
+        public bool RemoveDescendant(Guid id)
+        {
+            var child = _children.FirstOrDefault(node => node.Value.Equals(id));
+            if (child is not null)
+            {
+                return _children.Remove(child);
+            }
+
+            foreach (var presenter in _children.OfType<TreeItemPresenter>())
+            {
+                if (presenter.RemoveDescendant(id))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
     }
 
 
-    private async Task OnItemClick(MudBlazor.TreeItemData<Guid> node)
+    private async Task OnItemClick(ITreeItemData<Guid> node)
     {
-
         var presenter = node as TreeItemPresenter;
         if (presenter is null)
             return;
@@ -375,17 +405,18 @@
     }
 
 
-    public void AddChildrens(TreeItemData<Guid> parentTempTreeViewNode, List<NestedHierarchyIdRecordDetailsDTO> Children )
+    public void AddChildrens(
+     TreeItemPresenter parentTempTreeViewNode,
+     List<NestedHierarchyIdRecordDetailsDTO> Children)
     {
         foreach (var child in Children)
         {
-
             var childTempTreeViewNode = new TreeItemPresenter
                 (
                     value: child.RecordId
                     , text: child.Name
                     , icon: (child.RecordType.ToLower() == "itemztype" ? @Icons.Material.Filled.Pix :
-                                                   child.RecordType!.ToLower() == "itemz" ? @Icons.Material.Filled.Stream : @Icons.Material.Filled.Cancel)
+                                   child.RecordType!.ToLower() == "itemz" ? @Icons.Material.Filled.Stream : @Icons.Material.Filled.Cancel)
                     , recordType: child.RecordType
                     , level: child.Level
                     , estimationUnit: child.EstimationUnit
@@ -393,17 +424,16 @@
                     , expandable: (child.Children.Count() > 0 ? true : false)
                 );
 
-
             if (child.Children.Count() > 0)
             {
                 AddChildrens(childTempTreeViewNode, child.Children);
             }
 
-            parentTempTreeViewNode.Children.Add(childTempTreeViewNode);
+            parentTempTreeViewNode.AddChild(childTempTreeViewNode);
         }
     }
 
-    private async Task<List<TreeItemData<Guid>>> LoadInitialData(Guid ProjectId)
+    private async Task<List<ITreeItemData<Guid>>> LoadInitialData(Guid ProjectId)
     {
         // Load initial set of tree nodes
 
@@ -426,8 +456,7 @@
                  , expandable: true
              );
 
-
-        List<TreeItemData<Guid>> _children = new();
+        List<ITreeItemData<Guid>> _children = new();
 
         var returnedItemzTypeList = await HierarchyService.__Get_Immediate_Children_Hierarchy_By_GUID__Async(ProjectId);
 
@@ -454,21 +483,20 @@
             // Update the tree items with additional data
             foreach (var node in _children)
             {
-                tempTreeView.Children.Add(node);
+                tempTreeView.AddChild(node);
             }
         }
 
-        List<TreeItemData<Guid>> tempList = new();
+        List<ITreeItemData<Guid>> tempList = new();
 
         tempList.Add(tempTreeView);
 
         return tempList;
     }
 
-    private async Task<List<TreeItemData<Guid>>> LoadAllProjectHierarchyData(Guid ProjectId)
+    private async Task<List<ITreeItemData<Guid>>> LoadAllProjectHierarchyData(Guid ProjectId)
     {
-        List<TreeItemData<Guid>> _projectHierarchyTreeNodes = new();
-
+        List<ITreeItemData<Guid>> _projectHierarchyTreeNodes = new();
 
         // Load initial set of tree nodes
 
@@ -491,17 +519,15 @@
                 , expandable: true
             );
 
-
         _projectHierarchyTreeNodes.Add(_tempTreeViewProjectNode);
 
         var allHierarchyDataFromAPI = await HierarchyService.__Get_All_Children_Hierarchy_By_GUID__Async(ProjectId);
 
         if (allHierarchyDataFromAPI != null)
         {
-
             foreach (var singleHierarchyDataFromAPI in allHierarchyDataFromAPI)
             {
-                TreeItemData<Guid> childTempTreeViewNode = new TreeItemPresenter
+                var childTempTreeViewNode = new TreeItemPresenter
                     (
                         value: singleHierarchyDataFromAPI.RecordId
                         , text: singleHierarchyDataFromAPI.Name
@@ -514,18 +540,18 @@
                         , expandable: (singleHierarchyDataFromAPI.Children.Count() > 0 ? true : false)
                     );
 
-
                 if (singleHierarchyDataFromAPI.Children.Count() > 0)
                 {
                     AddChildrens(childTempTreeViewNode, singleHierarchyDataFromAPI.Children);
                 }
 
-                _projectHierarchyTreeNodes.FirstOrDefault()!.Children!.Add(childTempTreeViewNode);
-
+                _tempTreeViewProjectNode.AddChild(childTempTreeViewNode);
             }
         }
+
         return _projectHierarchyTreeNodes;
     }
+
     protected override async Task OnInitializedAsync()
     {
         ItemzSelectionService.OnTreeNodeItemzSelected += async (itemzId) =>
@@ -878,7 +904,7 @@
         }
     }
 
-    public bool RemoveNode(Guid id, List<TreeItemData<Guid>> nodes)
+    public bool RemoveNode(Guid id, List<ITreeItemData<Guid>> nodes)
     {
         foreach (var node in nodes.ToList())
         {
@@ -887,14 +913,13 @@
                 nodes.Remove(node);
                 return true;
             }
-            else if (node.HasChildren)
+
+            if (node is TreeItemPresenter presenter && presenter.RemoveDescendant(id))
             {
-                if (RemoveNode(id, node.Children))
-                {
-                    return true;
-                }
+                return true;
             }
         }
+
         return false;
     }
 
@@ -928,7 +953,7 @@
                     , expandable: true
                 );
 
-            item.Children.Add(childTempTreeViewNode);
+            item.AddChild(childTempTreeViewNode);
             item.Expandable = true;
             item.Expanded = true;
             projectMudTreeView.SelectedValue = newlyCreatedSiblingItemz.Id;
@@ -969,7 +994,7 @@
             expandable: true
         );
 
-        parentItem.Children.Add(childNode);
+        parentItem.AddChild(childNode);
         parentItem.Expandable = true;
         parentItem.Expanded = true;
 
@@ -1127,12 +1152,12 @@
     }
 
 
-    private void RemoveParkingLotIfEmpty(List<TreeItemData<Guid>> tree)
+    private void RemoveParkingLotIfEmpty(List<ITreeItemData<Guid>> tree)
     {
         if (!ViewSettings.ReadOnlyView)
             return;
 
-        var projectNode = tree.FirstOrDefault();
+        var projectNode = tree.FirstOrDefault() as TreeItemPresenter;
         if (projectNode == null)
             return;
 
@@ -1147,7 +1172,7 @@
 
         if (parkingLotNode.Children.Count == 0)
         {
-            projectNode.Children.Remove(parkingLotNode);
+            projectNode.RemoveChild(parkingLotNode);
         }
     }
 
