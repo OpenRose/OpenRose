@@ -45,7 +45,13 @@ BUT primarily, **Itemz** is nothing but Requirements / Needs / Wants / Notes / F
 
 ## Overview of Current State
 
-Latest release [version 0.2.0-990](https://github.com/OpenRose/OpenRose/releases/tag/v0.2.0-990)
+Latest release [version 0.2.0-1049](https://github.com/OpenRose/OpenRose/releases/tag/v0.2.0-1049)
+
+**version v0.2.0-1049**
+- Show color preview in Mermaid Export UI Screen
+- Support for Custom 'TAG' marker in description
+- Supporting custom main title name in Application Bar 
+- Adjust Welcome message font size based on screen size
 
 **version v0.2.0-990**
 - Add swipe gesture navigation (left/right) for different record types within read only TreeView
