@@ -54,7 +54,7 @@ Latest release [version 0.2.0-1049](https://github.com/OpenRose/OpenRose/release
 - Adjust Welcome message font size based on screen size
 
 **version v0.2.0-990**
-- Add swipe gesture navigation (left/right) for different record types within read only TreeView
+- Add swipe gesture navigation (left/right) for different record types within read only TreeView [Demo](https://www.youtube.com/watch?v=35reOSzIKtM)
 - Support full screen and restore as two UI icons based on users UI state	
 - Refresh and Reload implementation for Server Data File Mode [Demo](https://www.youtube.com/watch?v=wYSJhXVAqnA)
 - Add custom color in mermaid diagrams [Demo](https://www.youtube.com/watch?v=6nVZvmDWS5c)
