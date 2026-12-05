@@ -48,7 +48,7 @@ BUT primarily, **Itemz** is nothing but Requirements / Needs / Wants / Notes / F
 Latest release [version 0.2.0-1049](https://github.com/OpenRose/OpenRose/releases/tag/v0.2.0-1049)
 
 **version v0.2.0-1049**
-- Show color preview in Mermaid Export UI Screen
+- Show color preview in Mermaid Export UI Screen [Demo](https://www.youtube.com/watch?v=ryGdm83lOlI)
 - Support for Custom 'TAG' marker in description
 - Supporting custom main title name in Application Bar 
 - Adjust Welcome message font size based on screen size
